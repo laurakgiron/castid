@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Castid — a fractal instrument for casting charts · Laura Giron</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+  .living{position:sticky;top:56px;z-index:40;background:#d9efec;color:#0f766e;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:8px}
+  .hero{padding:56px 0 36px}
+  .hero h1 em{color:#0755BB}
+  .kicker{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+  .live-frame{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#CBCBCB}
+  .live-frame .bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;font-size:13px;color:var(--ink-2)}
+  .live-frame iframe{width:100%;height:720px;border:0;display:block}
+  .receipts{columns:3;column-gap:18px}
+  @media(max-width:820px){.receipts{columns:1}}
+  .receipts figure{break-inside:avoid;margin:0 0 18px}
+  .receipts img{border-radius:12px}
+  .decision-log{display:grid;gap:10px}
+  .dec{display:grid;grid-template-columns:170px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;font-size:14px}
+  .dec b{font:600 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#0755BB;padding-top:2px}
+  .dec p{margin:0;color:var(--ink-2)}
+  @media(max-width:700px){.dec{grid-template-columns:1fr}}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:820px){.split{grid-template-columns:1fr}}
+  .who{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+  .who h4{margin:0 0 10px;font:600 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .who ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px;line-height:1.7}
+  .kit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:820px){.kit-grid{grid-template-columns:1fr}}
+  .kit-grid img{background:#CBCBCB}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="../../switch/index.html">Laura Giron</a><ul><li><a href="../../switch/index.html">Work</a></li><li><a href="castid.html" class="on">Castid</a></li><li><a href="https://castid.app" target="_blank" rel="noopener">castid.app ↗</a></li></ul></div></nav>
+<div class="living">A living case study — the product is in active development and this page evolves with it</div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Castid · personal product · 2026 · live & free</div>
+  <h1 style="margin-top:14px">A fractal instrument<br>for <em>casting charts.</em></h1>
+  <p class="lede" style="margin-top:22px">Astrologers don’t read one chart — they read a natal against its transits, a solar return against the year’s twelve monthly revolutions, a progression against everything. Every existing tool makes you do that one chart at a time, in tabs, from memory. <strong>Castid casts up to twelve chart windows side by side, each stacking up to six wheels</strong> — in the browser, free, no ads, no account, your data never leaving your machine. I designed it, product-managed it, and built it in collaboration with Claude.</p>
+  <div class="kicker"><span class="pill">Product design</span><span class="pill">Founding my own product</span><span class="pill">Human × AI collaboration</span><span class="pill">Astrology domain</span></div>
+</div></header>
+
+<section style="padding-top:8px"><div class="wrap">
+  <div class="live-frame">
+    <div class="bar"><div><b>This is not a mockup</b> — it’s the live product. Cast something.</div><a class="pill" href="https://castid.app" target="_blank" rel="noopener">Open full ↗</a></div>
+    <iframe src="https://castid.app" title="Castid, live" loading="lazy"></iframe>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="facts">
+    <div><b>Role</b>Product, design, astrology domain — with Claude as engineer-collaborator</div>
+    <div><b>Shape</b>12 chart windows × 6 stacked wheels · natal, transits, progressed, solar arc, solar &amp; monthly returns</div>
+    <div><b>Stack</b>Zero-build static site · all calculation client-side (astronomy-engine) · saves locally · seven files</div>
+    <div><b>Status</b>Live at castid.app since July 2026 · v1.5 · v2: asteroids, hermetic lots, export &amp; share</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-h"><h2>Built by conversation</h2>
+    <p>Castid is a two-person team where one of us is an AI. That works the same way any team I’ve written about works: shared context, explicit decisions, and honest division of labour. The project’s CLAUDE.md is literally its operating agreement — a decade after I authored operating agreements for a human design-system team at ConsenSys, I write them for an AI teammate. What each of us holds:</p>
+  </div>
+  <div class="split">
+    <div class="who"><h4>I hold</h4><ul>
+      <li><strong>The product</strong> — what Castid is (a fractal instrument, not a report generator), what ships and what waits</li>
+      <li><strong>The domain</strong> — what astrologers actually need cast, which house systems, how returns and progressions must behave</li>
+      <li><strong>Taste</strong> — the Wild Week Athens system (cobalt on warm grey, stone-relief wordmark), square inputs, chrome crossfade only for real pointers, killing a footer row that confused testers</li>
+      <li><strong>Reality-testing</strong> — my own charts, my community as beta testers before launch</li>
+    </ul></div>
+    <div class="who"><h4>Claude holds</h4><ul>
+      <li><strong>The build</strong> — ES modules, SVG wheel renderer, pane grid, animation, localStorage</li>
+      <li><strong>The math</strong> — ephemeris from astronomy-engine: positions, Asc/MC, Placidus and Whole Sign houses, aspects, <em>verified against Raphael’s Tables</em></li>
+      <li><strong>The discipline</strong> — every deploy a full snapshot of all seven files; decisions logged so neither of us relitigates them</li>
+      <li><strong>Honest limits</strong> — flagged what a browser can’t style (native pickers), what needs data we don’t ship yet (Chiron)</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>The decision register</h2>
+    <p>Design decisions live in the repo, written down, marked “don’t relitigate.” A few that shaped the product:</p>
+  </div>
+  <div class="decision-log">
+    <div class="dec"><b>Fractal, not form</b><p>Up to 12 independent chart windows, each with up to 6 stacked rings. “I don’t know who needs to see 72 charts at once but let’s get it!” The grid auto-fits; phones stack one pane per row.</p></div>
+    <div class="dec"><b>Unknown birth time is a choice, not an error</b><p>Per-chart option: a houseless noon chart or a sunrise chart. The software adapts to the data people actually have.</p></div>
+    <div class="dec"><b>A year in one gesture</b><p>“CAST A YEAR OF REVOLUTIONS · XII” — natal + solar return + all twelve monthly revolutions as tri-wheels, one click, done client-side by searching the Sun’s longitude.</p></div>
+    <div class="dec"><b>Your data stays yours</b><p>No account, no server, no analytics. Charts save to localStorage — “that’s the only place where the data lives.” Free, no ads.</p></div>
+    <div class="dec"><b>Square everything</b><p>Inputs and selects share one square, engraved language. Native picker popups are browser-owned and unstylable — custom pickers are a future project, not a compromise accepted silently.</p></div>
+    <div class="dec"><b>Borrowed glyphs, credited</b><p>Planet and sign glyphs adapted from AstroChart (MIT, © Matheus Alves) — license kept in the source. Swapping in my own hand-drawn set is on the roadmap; the renderer treats glyphs as replaceable path arrays by design.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>Reception</h2>
+    <p>Shipped quietly to my astrology community first — “help me test before I throw her out into the world” — then posted. The receipts, verbatim:</p>
+  </div>
+  <div class="receipts">
+    <figure><img src="assets/bsky-quotes.png" alt="Bluesky quotes: This is cool as f*** y'all — everyone check it out and give Laura all the flowers"><figcaption><b>Bluesky</b> The launch thread’s quote-posts.</figcaption></figure>
+    <figure><img src="assets/text-genius.png" alt="Text message: You're a genius and I love this"><figcaption><b>Texts</b> A beta tester reports back.</figcaption></figure>
+    <figure><img src="assets/bsky-3.png" alt="Replies: Wow! What an accomplishment! · Wait!!!! This is brilliant · Very cool"><figcaption><b>Replies</b> “Wait!!!! This is brilliant.”</figcaption></figure>
+    <figure><img src="assets/text-brain.png" alt="Text message: I love your brain omg"><figcaption></figcaption></figure>
+    <figure><img src="assets/bsky-thread.png" alt="Laura's thread: auto-saves in your browser, that's the only place the data lives; v2 will include asteroids, hermetic lots, export/share options. enjoy! it's yours"><figcaption><b>The thread</b> v1.5 notes and the v2 promise, in my own words: “enjoy! it’s yours &lt;3”.</figcaption></figure>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><h2>The design kit</h2>
+    <p>To mock up what Castid becomes next, I generated a layered SVG kit <em>from the product’s own code</em> — tokens from the stylesheet, glyphs from the renderer’s path arrays, ring and aspect colours from the wheel module. Six files that import into Figma with every layer named. The system isn’t documentation of the product; it’s extracted from it, so it can’t drift.</p>
+  </div>
+  <div class="kit-grid">
+    <figure><a href="../design-kit/04-wheel.svg" target="_blank"><img src="../design-kit/04-wheel.svg" alt="Layered wheel: zodiac band, houses, three rings with planets, aspect lines"></a><figcaption><b>04 · Wheel</b> Zodiac band → houses → rings → aspects, every layer named.</figcaption></figure>
+    <figure><a href="../design-kit/01-foundations.svg" target="_blank"><img src="../design-kit/01-foundations.svg" alt="Foundations: palette and type ramp"></a><figcaption><b>01 · Foundations</b> Stage, ink, plaster, ring &amp; aspect colours; the type ramp.</figcaption></figure>
+    <figure><a href="../design-kit/02-glyphs.svg" target="_blank"><img src="../design-kit/02-glyphs.svg" alt="Glyph sheet: planets and signs"></a><figcaption><b>02 · Glyphs</b> All 24, straight from glyphs.js.</figcaption></figure>
+    <figure><a href="../design-kit/03-components.svg" target="_blank"><img src="../design-kit/03-components.svg" alt="Components: buttons, inputs, pane"></a><figcaption><b>03 · Components</b> Buttons, inputs, the chart-window pane.</figcaption></figure>
+    <figure><a href="../design-kit/05-template-desktop.svg" target="_blank"><img src="../design-kit/05-template-desktop.svg" alt="Desktop template"></a><figcaption><b>05 · Desktop template</b> Topbar + pane grid at 1440.</figcaption></figure>
+    <figure><a href="../design-kit/06-template-mobile.svg" target="_blank"><img src="../design-kit/06-template-mobile.svg" alt="Mobile template"></a><figcaption><b>06 · Mobile template</b> One pane per row at 390.</figcaption></figure>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="grid g3">
+    <div class="card"><h4>Why it matters in this portfolio</h4><p>Every other case study here is me making design possible inside a company. Castid is the control experiment: what I make when the company is just me and a collaborator who ships.</p></div>
+    <div class="card"><h4>What’s next</h4><p>v2: asteroids and hermetic lots, export &amp; share. Beyond: my own glyph set, custom date/time pickers, and whatever the community asks for loudest.</p></div>
+    <div class="card"><h4>Try it</h4><p><a href="https://castid.app">castid.app</a> — free, no ads, no account. If you find a bug, I genuinely want to hear about it.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><div>Laura Giron · Castid · a living case study</div><div><a class="pill" href="https://castid.app">castid.app ↗</a> <a class="pill" href="../../switch/index.html">All work</a></div></div></footer>
+</body>
+</html>
