@@ -15,7 +15,7 @@ from this folder, then open http://localhost:8421. (Don't use a `.claude/launch.
 
 ## Constraints
 - **Zero-build, no Node/npm on this Mac.** Plain ES modules, pinned CDN imports: astronomy-engine 2.1.19 via jsDelivr `+esm`, Cinzel from Google Fonts, Open-Meteo geocoding (keyless). Never scaffold npm/Vite.
-- **Deploys are full snapshots.** Every `deploy_to_vercel` call must include ALL SEVEN files — `index.html`, `css/castid.css`, `js/app.js`, `js/ephemeris.js`, `js/geo.js`, `js/wheel.js`, `js/glyphs.js` — in one call, or the live site breaks.
+- **Deploys are full snapshots.** Every `deploy_to_vercel` call must include ALL EIGHT files — `index.html`, `css/castid.css`, `js/app.js`, `js/ephemeris.js`, `js/geo.js`, `js/wheel.js`, `js/glyphs.js`, `js/releasing.js` — in one call, or the live site breaks.
 - All calculations are client-side; no astrology API.
 
 ## Files
@@ -25,6 +25,7 @@ from this folder, then open http://localhost:8421. (Don't use a `.claude/launch.
 - `js/geo.js` — geocoding + historical tz via Intl
 - `js/wheel.js` — SVG renderer, ring colors; wheel capped to viewport height
 - `js/glyphs.js` — hand-drawn SVG paths adapted from AstroChart (MIT © Matheus Alves — **keep the license comment**). South node = north node rotated 180°; AC/MC stay text. Laura wants to swap in her own Figma glyphs eventually = replace path arrays here.
+- `js/releasing.js` — seven Hermetic lots (Paulus, reversed at night) + four-level zodiacal releasing with peaks and loosing of the bond. Day-chart dates verified against Astro Gold 7.1; night charts not yet checked.
 - `js/app.js` — pane grid, forms, animation, localStorage under `castid-state-v1`
 
 ## Product decisions (v1, don't relitigate)

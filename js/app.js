@@ -2,9 +2,10 @@
 // management, time animation, and persistence.
 
 import { computeChart, computeAspects, findSunrise, findSunReturn, formatLon, houseOf, sunLongitude, directedAngles } from './ephemeris.js';
-import { searchPlaces, localToUtcMs, utcToLocalParts, formatInTz, addUnit } from './geo.js';
+import { searchPlaces, localToUtcMs, utcToLocalParts, formatInTz, addUnit, tzOffsetMs } from './geo.js';
 import { renderWheel, RING_COLORS } from './wheel.js';
 import { glyphHtml, SIGN_KEYS } from './glyphs.js';
+import { LOTS, computeLots, isDayChart, releasing } from './releasing.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -22,7 +23,7 @@ function persist() {
   const slim = {
     nextId,
     panes: state.panes.map(p => ({
-      id: p.id, title: p.title, aspectMode: p.aspectMode, expanded: p.expanded, sideCollapsed: p.sideCollapsed,
+      id: p.id, title: p.title, aspectMode: p.aspectMode, expanded: p.expanded, sideCollapsed: p.sideCollapsed, lot: p.lot,
       rings: p.rings.map(r => ({
         name: r.name, kind: r.kind, parts: r.parts, unknown: r.unknown, unknownMode: r.unknownMode,
         sunrise: r.sunrise, place: r.place, houseSystem: r.houseSystem,
@@ -193,7 +194,7 @@ function renderPane(pane, idx) {
         ringsCopy.push(rc);
       }
       const copy = {
-        id: nextId++, title: pane.title, aspectMode: pane.aspectMode, expanded: false, draft: null,
+        id: nextId++, title: pane.title, aspectMode: pane.aspectMode, lot: pane.lot, expanded: false, draft: null,
         rings: ringsCopy,
       };
       state.panes.splice(idx + 1, 0, copy);
@@ -512,6 +513,7 @@ function renderWheelView(pane) {
         <div class="anim-readout" id="anim-readout">${animReadout(pane, animRing)}</div>
       </div>
       <div class="side-sec tables">${dataTables(pane)}</div>
+      <div class="side-sec releasing">${releasingPanel(pane)}</div>
       ${notes.length ? `<div class="side-sec notes">${notes.map(esc).join('<br>')}</div>` : ''}
     </aside>`;
 
@@ -579,6 +581,13 @@ function renderWheelView(pane) {
     } else if (act === 'stepfwd' || act === 'stepback') {
       stepRing(pane, wrap, act === 'stepfwd' ? 1 : -1);
     }
+  });
+
+  $('.releasing', wrap).addEventListener('change', e => {
+    if (e.target.id === 'zr-lot') { pane.lot = e.target.value; persist(); }
+    else if (e.target.id === 'zr-date') pane.zrDate = e.target.value || null;
+    else return;
+    refreshReleasing(pane, wrap);
   });
 
   $('#aspect-mode', wrap).addEventListener('change', e => {
@@ -661,6 +670,57 @@ function dataTables(pane) {
   }).join('');
 }
 
+// ---------------------------------------------------------------- releasing
+
+// Dates are read in the birth place's clock offset at birth, held fixed, so
+// a period never slides by an hour when daylight saving changes.
+function releasingPanel(pane) {
+  const rc = pane.rings[0];
+  const head = '<div class="side-label">ZODIACAL RELEASING</div>';
+  if (rc.unknown || rc.chart.asc == null) return `${head}<div class="zr-note">NEEDS A BIRTH TIME</div>`;
+  const pad = n => String(n).padStart(2, '0');
+  const offset = tzOffsetMs(rc.place.tz, rc.utcMs);
+  const when = (ms, time) => {
+    const d = new Date(ms + offset);
+    const date = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    return time ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : date;
+  };
+  const lotKey = LOTS.some(l => l.key === pane.lot) ? pane.lot : 'spirit';
+  const at = pane.zrDate ? Date.parse(pane.zrDate + 'T12:00:00Z') - offset : Date.now();
+  const lots = computeLots(rc.chart);
+  const levels = releasing(lots[lotKey], lots.fortune, rc.utcMs, at);
+  const marks = p => `${p.peak ? '★' : ''}${p.loosed ? '<span class="zr-lb">LB</span>' : ''}`;
+  const sign = p => glyphHtml(SIGN_KEYS[p.sign], 13);
+  const controls = `
+    <div class="anim-row">
+      <select id="zr-lot" aria-label="lot">${LOTS.map(l =>
+        `<option value="${l.key}" ${l.key === lotKey ? 'selected' : ''}>${l.name.toUpperCase()}</option>`).join('')}</select>
+      <input type="date" id="zr-date" aria-label="as of date" title="read the periods as of this date" value="${pane.zrDate || when(at)}" />
+    </div>
+    <div class="zr-note">${lonHtml(formatLon(lots[lotKey]))} · ${isDayChart(rc.chart) ? 'DAY' : 'NIGHT'} CHART</div>`;
+  if (!levels) return `${head}${controls}<div class="zr-note">CHOOSE A DATE AFTER BIRTH</div>`;
+  const now = levels.map(({ periods, current }, i) => {
+    const p = periods[current];
+    return `<tr><td>L${i + 1}</td><td class="t-glyph">${sign(p)}</td><td class="zr-mark">${marks(p)}</td>
+      <td class="t-lon">${when(p.start)}</td><td class="t-lon">→ ${when(p.end)}</td></tr>`;
+  }).join('');
+  const lists = levels.map(({ periods, current }, i) => `
+    <details data-zr="${i}" ${pane.zrOpen?.includes(i) ? 'open' : ''}><summary>LEVEL ${i + 1}</summary>
+      <table class="postable"><tbody>${periods.map((p, k) =>
+        `<tr class="${k === current ? 'zr-now' : ''}"><td class="t-glyph">${sign(p)}</td><td class="zr-mark">${marks(p)}</td>
+         <td class="t-lon">${when(p.start, i > 1)}</td></tr>`).join('')}</tbody></table></details>`).join('');
+  return `${head}${controls}
+    <table class="postable"><tbody>${now}</tbody></table>
+    <div class="tables">${lists}</div>
+    <div class="zr-note">★ PEAK · LB LOOSING OF THE BOND</div>`;
+}
+
+function refreshReleasing(pane, wrap) {
+  const el = $('.releasing', wrap);
+  pane.zrOpen = [...el.querySelectorAll('details[open]')].map(d => +d.dataset.zr);
+  el.innerHTML = releasingPanel(pane);
+}
+
 // ---------------------------------------------------------------- animation
 
 function refreshWheelOnly(pane, wrap) {
@@ -669,6 +729,7 @@ function refreshWheelOnly(pane, wrap) {
   const idx = ringSel ? +ringSel.value : pane.rings.length - 1;
   $('#anim-readout', wrap).textContent = animReadout(pane, idx);
   $('.tables', wrap).innerHTML = dataTables(pane);
+  if (idx === 0) refreshReleasing(pane, wrap); // only the natal ring drives the lots
 }
 
 function stepRing(pane, wrap, dir) {
